@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Cup — Coffee Catering</title>
+<meta name="description" content="Weekly Cup specialty coffee catering — portfolio, instant quotation and order confirmation.">
+<meta name="theme-color" content="#1E3735">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3735'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='serif'%3EWC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Reem+Kufi:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script id="cfg" type="application/json">{}</script>
+<style>
+:root{
+  --g:#1E3735; --g2:#2A4A47; --g3:#38605C; --cream:#F5F0E6; --cream2:#EBE3D3; --sand:#C9B28A; --ink:#1B2524; --mute:#6B7A78; --line:#DCD3C2;
+  --disp:'Marcellus', 'Reem Kufi', serif; --body:'Jost','IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+[dir=rtl] body,[dir=rtl] .app{font-family:'IBM Plex Sans Arabic',sans-serif}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:30;background:var(--g);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.bar .row{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px}
+.bar .logo{font-family:'Marcellus',serif;letter-spacing:.1em;font-size:18px;direction:ltr;margin-inline-end:auto;cursor:pointer}
+.pill{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.pill.on{background:#fff;color:var(--g)}
+.nav{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 10px 10px}
+.nav a{flex:1;text-align:center;text-decoration:none;color:rgba(255,255,255,.7);font-size:13px;padding:8px 4px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.nav a .n{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.nav a.on{background:rgba(255,255,255,.12);color:#fff}
+.nav a.on .n{background:var(--sand);border-color:var(--sand);color:var(--g);font-weight:600}
+
+/* ---------- app screens ---------- */
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 14px 120px}
+.hd h1{font-family:var(--disp);font-weight:400;font-size:30px;color:var(--g);line-height:1.2}
+[dir=rtl] .hd h1{font-family:'Reem Kufi',serif}
+.hd p{color:var(--mute);margin-top:6px;font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h3{font-size:15px;color:var(--g);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .k{width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .full{grid-column:1/-1}
+.f label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.f input,.f select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#FDFBF7;font-size:15px}
+.f input:focus{outline:2px solid var(--sand);border-color:var(--sand)}
+.f.err input{border-color:#B5523B;background:#FFF5F2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.cupsrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.stepper button{width:42px;height:48px;background:var(--cream);border:0;font-size:20px;color:var(--g);cursor:pointer}
+.stepper input{width:96px;height:48px;border:0;text-align:center;font-size:22px;font-weight:600;color:var(--g);background:#fff}
+.cupsrow input[type=range]{flex:1;accent-color:var(--g)}
+.hint{font-size:12px;color:#B5523B;margin-top:6px}
+.pkcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pkc{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:#FDFBF7;text-align:start}
+.pkc.on{border-color:var(--g);background:#EEF3F1;box-shadow:0 0 0 2px rgba(30,55,53,.12)}
+.pkc b{display:block;color:var(--g);font-size:15px}
+.pkc span{font-size:12px;color:var(--mute);display:block;margin-top:2px}
+.pkc .pp{font-size:16px;color:var(--g);font-weight:600;margin-top:8px}
+.pkc ul{list-style:none;margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.5}
+.pkc li::before{content:'✓ ';color:var(--sand)}
+.ex{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.ex .t b{display:block;font-size:14px;font-weight:500}
+.ex .t small{color:var(--mute);font-size:12px}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#D8D2C6;border-radius:999px;transition:.2s;cursor:pointer}
+.sw i::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--g)}
+.sw input:checked+i::after{left:21px}
+.mini{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:6px}
+.mini input{width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+
+.qgrid{display:grid;grid-template-columns:1fr 370px;gap:18px;align-items:start}
+.side{position:sticky;top:120px}
+.sum{background:var(--g);color:#fff;border-radius:18px;padding:18px;margin-top:14px}
+.sum .ref{font-size:12px;color:rgba(255,255,255,.6);display:flex;justify-content:space-between}
+.sum .lines{margin:12px 0;font-size:13.5px}
+.sum .ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.sum .ln span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum .ln.neg span:last-child{color:#A9D3C6}
+.sum .tot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
+.sum .tot b{font-size:32px;font-weight:500;color:var(--sand);line-height:1}
+.sum .tot small{font-size:12px;color:rgba(255,255,255,.65)}
+.sum .dep{margin-top:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-size:13px}
+.sum .dep b{color:var(--sand)}
+.acts{display:grid;gap:8px;margin-top:12px}
+.b{border:0;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.b.pri{background:var(--sand);color:var(--g)}
+.b.sec{background:#fff;color:var(--g);border:1px solid var(--line)}
+.b.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.b.wa{background:#1F7A4D;color:#fff}
+.b:disabled,.b.dis{opacity:.45;pointer-events:none}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbar{display:none}
+.preview{margin-top:22px}
+.preview h3{font-size:14px;color:var(--mute);font-weight:500;margin-bottom:10px}
+.pvbox{display:flex;justify-content:center}
+
+/* confirm */
+.cstep{display:grid;grid-template-columns:36px 1fr;gap:12px}
+.cstep .num{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.cstep.done .num{background:var(--sand);color:var(--g)}
+.cstep h4{font-size:16px;color:var(--g);margin-bottom:2px}
+.cstep p{font-size:13px;color:var(--mute);margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv span{color:var(--mute)}
+.kv b{font-weight:500;text-align:end}
+.bank{background:var(--cream);border-radius:12px;padding:4px 12px}
+.bank .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bank .r:last-child{border-bottom:0}
+.bank .r small{display:block;color:var(--mute);font-size:11.5px}
+.bank .r b{font-size:15px;font-weight:600;direction:ltr;unicode-bidi:isolate;word-break:break-all}
+.cp{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;color:var(--g);flex:none}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:10px 0}
+.agree input{width:20px;height:20px;accent-color:var(--g);flex:none;margin-top:1px}
+.warnbox{background:#FFF5F2;border:1px solid #E9C2B6;color:#8A3B26;border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
+.okbox{background:#EEF3F1;border:1px solid #C9DAD4;color:var(--g);border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
+
+/* portfolio screen */
+.pcta{background:var(--g);color:#fff;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pcta h2{font-family:var(--disp);font-weight:400;font-size:22px}
+[dir=rtl] .pcta h2{font-family:'Reem Kufi',serif}
+.pcta p{font-size:13px;color:rgba(255,255,255,.7)}
+.pages{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:18px}
+
+/* admin */
+.adm{background:#FBF8F2;border:1px dashed var(--sand);border-radius:16px;margin-top:16px;direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif}
+.adm details{border-bottom:1px solid var(--line)}
+.adm details:last-child{border-bottom:0}
+.adm summary{padding:13px 16px;font-weight:600;cursor:pointer;color:var(--g);list-style:none;display:flex;justify-content:space-between}
+.adm summary::after{content:'＋';color:var(--sand)}
+.adm details[open] summary::after{content:'－'}
+.adm .fgrid{padding:0 16px 16px}
+.adm .note{font-size:12px;color:var(--mute);line-height:1.7}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.off{position:fixed;left:-20000px;top:0}
+
+@media (max-width:900px){
+  .qgrid{grid-template-columns:1fr}
+  .side{position:static}
+  .mbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--g);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+  .mbar small{display:block;font-size:11px;color:rgba(255,255,255,.65)}
+  .mbar b{font-size:20px;color:var(--sand)}
+  .mbar .b{padding:11px 16px}
+}
+@media (max-width:560px){
+  .pkcards{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .hd h1{font-size:25px}
+  .nav a{font-size:12px}
+}
+
+/* ---------- Pages (A4 @96dpi) ---------- */
+.stage{padding:18px 0 60px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.page{width:794px;height:1123px;background:var(--cream);position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12);font-size:13px;line-height:1.6}
+[dir=rtl] .page{font-family:'IBM Plex Sans Arabic',sans-serif}
+.pad{padding:64px 64px 0}
+.disp{font-family:var(--disp);font-weight:400}
+[dir=rtl] .disp{font-family:'Reem Kufi','Marcellus',serif}
+.wm{font-family:'Marcellus',serif;letter-spacing:.14em;direction:ltr;unicode-bidi:isolate}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--g3);font-weight:500}
+[dir=rtl] .eyebrow{letter-spacing:0;font-size:13px}
+h2.disp{font-size:38px;line-height:1.15;color:var(--g);margin:10px 0 18px}
+.lead{font-size:15px;color:#3C4948;max-width:560px;line-height:1.75}
+.rule{height:1px;background:var(--line);margin:24px 0}
+.foot{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 64px;font-size:10.5px;color:var(--mute);border-top:1px solid var(--line)}
+.foot .wm{color:var(--g);font-size:12px}
+
+/* cover */
+.cover{background:var(--g);color:#fff}
+.cover .ring{position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:50%}
+.cover .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cover .brand{font-size:76px;letter-spacing:.06em;line-height:1}
+.cover .tag{margin-top:22px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--sand)}
+[dir=rtl] .cover .tag{letter-spacing:0;font-size:17px}
+.cover .kicker{position:absolute;top:56px;left:64px;right:64px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+[dir=rtl] .cover .kicker{letter-spacing:0;font-size:13px}
+.cover .for{position:absolute;bottom:64px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.18);padding-top:20px}
+.cover .for small{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px}
+[dir=rtl] .cover .for small{letter-spacing:0;font-size:12px}
+.cover .for .who{font-size:24px;font-family:var(--disp)}
+[dir=rtl] .cover .for .who{font-family:'Reem Kufi',serif}
+.cover .cupsbadge{text-align:end}
+.cover .cupsbadge .n{font-size:40px;font-family:'Marcellus',serif;color:var(--sand);line-height:1}
+
+/* services */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px;min-height:124px}
+.svc .ic{width:34px;height:34px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.svc h4{font-size:15px;color:var(--g);font-weight:600;margin-bottom:4px}
+.svc p{font-size:12.5px;color:var(--mute);line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.list{list-style:none}
+.list li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;font-size:13.5px}
+.list li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sand);flex:none}
+h3.disp{font-size:22px;color:var(--g);margin-bottom:8px}
+[dir=rtl] h3.disp{font-size:21px}
+
+/* packages */
+.pkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pkg{border-radius:16px;padding:22px 18px;background:#fff;border:1px solid var(--line);position:relative}
+.pkg.sel{background:var(--g);color:#fff;border-color:var(--g)}
+.pkg .nm{font-family:var(--disp);font-size:24px;color:var(--g)}
+[dir=rtl] .pkg .nm{font-family:'Reem Kufi',serif}
+.pkg.sel .nm{color:#fff}
+.pkg .ds{font-size:12px;color:var(--mute);margin:2px 0 14px;min-height:20px}
+.pkg.sel .ds{color:rgba(255,255,255,.7)}
+.pkg .pr{font-size:30px;font-weight:500;color:var(--g);line-height:1}
+.pkg.sel .pr{color:var(--sand)}
+.pkg .pr small{font-size:12px;font-weight:400;color:var(--mute)}
+.pkg.sel .pr small{color:rgba(255,255,255,.65)}
+.pkg ul{list-style:none;margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.pkg.sel ul{border-color:rgba(255,255,255,.18)}
+.pkg li{font-size:12.3px;padding:5px 0;display:flex;gap:8px;line-height:1.45}
+.pkg li::before{content:'✓';color:var(--sand);font-weight:600;flex:none}
+.pkg .badge{position:absolute;top:-10px;inset-inline-end:16px;background:var(--sand);color:var(--g);font-size:10px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase}
+[dir=rtl] .pkg .badge{letter-spacing:0;font-size:11px}
+table.vt{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.vt th{background:var(--cream2);color:var(--g);font-weight:600;padding:10px 12px;text-align:start;font-size:12px}
+.vt td{padding:9px 12px;border-top:1px solid var(--line)}
+.vt td.num,.vt th.num{text-align:end;font-variant-numeric:tabular-nums}
+.vt tr.hl td{background:#EEF3F1;font-weight:600;color:var(--g)}
+.vt .disc{font-size:11px;color:var(--g3)}
+
+/* quote */
+.qhead{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.qcell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.qcell small{display:block;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
+[dir=rtl] .qcell small{letter-spacing:0;font-size:11.5px}
+.qcell b{font-size:17px;color:var(--g);font-weight:600;display:block;margin-top:2px}
+.qtable{width:100%;border-collapse:collapse;font-size:14px}
+.qtable td{padding:12px 0;border-bottom:1px solid var(--line)}
+.qtable td.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtable td .sub{display:block;font-size:11.5px;color:var(--mute)}
+.qtable tr.neg td.num{color:var(--g3)}
+.qtable tr.subt td{font-weight:600}
+.totalbox{margin-top:18px;background:var(--g);color:#fff;border-radius:16px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center}
+.totalbox .t{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+[dir=rtl] .totalbox .t{letter-spacing:0;font-size:15px}
+.totalbox .v{font-size:38px;font-weight:500;color:var(--sand);line-height:1}
+.totalbox .v small{font-size:14px;color:#fff;font-weight:400}
+.totalbox .pc{font-size:12px;color:rgba(255,255,255,.75);margin-top:6px;text-align:end}
+.terms{margin-top:18px;font-size:11.5px;color:var(--mute);line-height:1.7}
+.terms{list-style:none}.terms li{display:flex;gap:8px}.terms li::before{content:'•';color:var(--sand);flex:none}
+.noprice{background:#fff;border:1px dashed var(--sand);border-radius:14px;padding:22px;text-align:center;color:var(--g);font-size:15px;margin-top:8px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:var(--g2);height:232px}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#2F524E,#1E3735)}
+.tile .cap{position:absolute;bottom:0;left:0;right:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(15,30,28,.85));color:#fff;font-size:13px}
+.tile .add{position:absolute;top:10px;inset-inline-start:10px;background:#fff;color:var(--g);border-radius:999px;font-size:12px;padding:5px 10px;display:none;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif}
+.tile .rm{inset-inline-start:auto;inset-inline-end:10px}
+body.edit .tile .add{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.stat{border-top:2px solid var(--g);padding-top:10px}
+.stat b{font-family:'Marcellus',serif;font-size:32px;color:var(--g);display:block;line-height:1.1;font-weight:400}
+.stat span{font-size:12px;color:var(--mute)}
+
+/* process + contact */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.step .n{font-family:'Marcellus',serif;font-size:28px;color:var(--sand);line-height:1}
+.step h4{font-size:14px;color:var(--g);margin:8px 0 4px;font-weight:600}
+.step p{font-size:12px;color:var(--mute);line-height:1.55}
+.contact{position:absolute;left:0;right:0;bottom:0;height:470px;background:var(--g);color:#fff;padding:56px 64px}
+.contact h2{font-size:34px;line-height:1.2;max-width:520px;color:#fff;margin-bottom:30px}
+.crow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:1px solid rgba(255,255,255,.18);padding-top:20px}
+.crow small{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+[dir=rtl] .crow small{letter-spacing:0;font-size:12px}
+.crow b{font-size:16px;font-weight:500;direction:ltr;unicode-bidi:isolate;display:inline-block;margin-top:4px}
+.contact .big{position:absolute;bottom:44px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:flex-end}
+.contact .big .wm{font-size:40px;letter-spacing:.06em}
+.contact .big span{color:var(--sand);font-size:12px}
+
+
+/* compact list */
+.list.tight li{padding:6px 0;font-size:12px;gap:6px}
+/* quotation document */
+.qd .band{background:var(--g);color:#fff;padding:40px 56px 30px;display:flex;justify-content:space-between;align-items:flex-end}
+.qd .band .wm{font-size:28px;white-space:nowrap}
+.qd .band .tt{font-family:var(--disp);font-size:30px;color:var(--sand);text-align:end;line-height:1}
+[dir=rtl] .qd .band .tt{font-family:'Reem Kufi',serif}
+.qd .meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.75);white-space:nowrap}
+.qd .meta b{color:#fff;font-weight:500;unicode-bidi:isolate}
+.qd .body{padding:26px 56px 0}
+.qd .parties{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.qd .party{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6}
+.qd .party small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--g3);font-weight:600;margin-bottom:4px}
+[dir=rtl] .qd .party small{letter-spacing:0;font-size:11.5px}
+.qd .party b{font-size:13.5px;color:var(--g);display:block}
+.qd table.it{width:100%;border-collapse:collapse;margin-top:18px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.qd .it th{background:var(--cream2);color:var(--g);text-align:start;padding:9px 12px;font-size:11.5px;font-weight:600}
+.qd .it td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.qd .it .num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qd .it td small{display:block;color:var(--mute);font-size:11px}
+.qd .it tr.neg td{color:var(--g3)}
+.qd .tots{display:grid;grid-template-columns:1fr 280px;gap:16px;margin-top:14px}
+.qd .tline{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0}
+.qd .tbig{background:var(--g);color:#fff;border-radius:12px;padding:12px 14px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.qd .tbig b{font-size:22px;color:var(--sand);font-weight:500}
+.qd .depo{border:1px solid var(--sand);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:12px}
+.qd .depo .tline b{color:var(--g)}
+.qd .incl{font-size:11.5px;color:var(--mute);line-height:1.6}
+.qd .incl b{color:var(--g);font-size:12px;display:block;margin-bottom:4px}
+.qd .pay{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;font-size:12px}
+.qd .pay small{display:block;color:var(--mute);font-size:10.5px}
+.qd .pay b{color:var(--g);direction:ltr;unicode-bidi:isolate;display:inline-block}
+.qd .terms{margin-top:12px}
+
+/* edit (admin) */
+body.edit .ed{outline:1px dashed rgba(201,178,138,.9);outline-offset:2px;border-radius:3px;cursor:text}
+body.edit .ed:focus{outline:2px solid var(--sand);background:rgba(201,178,138,.12)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="bar">
+  <div class="row">
+    <div class="logo" id="logo">WEEKLY CUP</div>
+    <button class="pill hide" id="bAdmin">⚙</button>
+    <button class="pill" id="bLang">عربي</button>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="#portfolio" data-v="portfolio"><span class="n">1</span><span data-u="nav.portfolio"></span></a>
+    <a href="#quote" data-v="quote"><span class="n">2</span><span data-u="nav.quote"></span></a>
+    <a href="#confirm" data-v="confirm"><span class="n">3</span><span data-u="nav.confirm"></span></a>
+  </nav>
+</header>
+
+<!-- ============ 1. PORTFOLIO ============ -->
+<section class="view" id="v-portfolio"><div class="wrap">
+  <div class="pcta">
+    <div><h2 data-u="p.ctaT"></h2><p data-u="p.ctaB"></p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="b pri" href="#quote" data-u="p.go"></a>
+      <button class="b ghost" id="bPortPdf" data-u="p.dl"></button>
+    </div>
+  </div>
+  <div id="admBox"></div>
+  <div class="pages" id="portPages"></div>
+</div></section>
+
+<!-- ============ 2. QUOTE ============ -->
+<section class="view" id="v-quote"><div class="wrap">
+  <div class="hd"><h1 data-u="q.title"></h1><p data-u="q.sub"></p></div>
+  <div class="qgrid">
+    <div>
+      <div class="card">
+        <h3><span class="k">1</span><span data-u="q.s1"></span></h3>
+        <div class="cupsrow">
+          <div class="stepper"><button id="cMinus">−</button><input type="number" id="cups" inputmode="numeric" min="1"><button id="cPlus">+</button></div>
+          <input type="range" id="cupsR" min="50" max="3000" step="50">
+        </div>
+        <div class="chips" id="presets"></div>
+        <div class="hint hide" id="minHint"></div>
+      </div>
+      <div class="card">
+        <h3><span class="k">2</span><span data-u="q.s2"></span></h3>
+        <div class="pkcards" id="pkcards"></div>
+      </div>
+      <div class="card" id="exCard">
+        <h3><span class="k">3</span><span data-u="q.s3"></span></h3>
+        <div id="extras"></div>
+      </div>
+      <div class="card">
+        <h3><span class="k">4</span><span data-u="q.s4"></span></h3>
+        <div class="fgrid">
+          <div class="f full"><label data-u="q.event"></label><input type="text" id="event"></div>
+          <div class="f"><label data-u="q.date"></label><input type="date" id="date"></div>
+          <div class="f"><label data-u="q.hours"></label><input type="number" id="hours" min="1" step="0.5" inputmode="decimal"></div>
+          <div class="f full"><label data-u="q.location"></label><input type="text" id="location"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="k">5</span><span data-u="q.s5"></span></h3>
+        <div class="fgrid">
+          <div class="f full" id="fCompany"><label data-u="q.company"></label><input type="text" id="client" autocomplete="organization"></div>
+          <div class="f" id="fName"><label data-u="q.name"></label><input type="text" id="contactName" autocomplete="name"></div>
+          <div class="f" id="fPhone"><label data-u="q.phone"></label><input type="tel" id="contactPhone" autocomplete="tel" inputmode="tel" placeholder="05XXXXXXXX"></div>
+          <div class="f full"><label data-u="q.email"></label><input type="email" id="contactEmail" autocomplete="email"></div>
+          <div class="f full"><label data-u="q.fileName"></label><input type="text" id="fileName"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="sum" id="sumCard"></div>
+      <div class="acts">
+        <button class="b sec" id="bQuotePdf" data-u="q.dl"></button>
+        <div class="b2">
+          <button class="b sec" id="bShare" data-u="q.share"></button>
+          <button class="b sec" id="bCopy" data-u="q.copy"></button>
+        </div>
+        <a class="b pri" href="#confirm" data-u="q.next"></a>
+        <button class="b sec" id="bNew" style="font-weight:400;font-size:13px" data-u="q.newq"></button>
+      </div>
+    </aside>
+  </div>
+  <div class="preview"><h3 data-u="q.preview"></h3><div class="pvbox" id="qPreview"></div></div>
+</div>
+<div class="mbar" id="mbar"></div>
+</section>
+
+<!-- ============ 3. CONFIRM ============ -->
+<section class="view" id="v-confirm"><div class="wrap" style="max-width:720px">
+  <div class="hd"><h1 data-u="c.title"></h1><p data-u="c.sub"></p></div>
+  <div id="cBody"></div>
+</div></section>
+</div>
+
+<div class="off" id="offscreen"></div>
+<input type="file" id="fileIn" accept="image/*" class="hide">
+<div class="toast" id="toast"></div>
+
+<script>
+const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* ================= Page content (portfolio + docs) ================= */
+const DICT = {
+en:{
+  cover:{kicker:'Hospitality Portfolio', tag:'Specialty Coffee Catering', for:'Prepared for', guest:'Your Guests', cups:'cups'},
+  about:{eb:'About us', title:'Specialty coffee, served where your guests are.', lead:'Weekly Cup brings a full specialty coffee bar to your event — trained baristas, freshly roasted beans and a menu built around your guests. From an intimate gathering to a conference of thousands, we handle setup, service and clean-up so you can focus on your event.'},
+  svcT:'What we serve',
+  svc:[
+    {t:'Espresso bar', d:'Latte, cappuccino, Spanish latte, flat white and americano — hot or iced.'},
+    {t:'Filter & V60', d:'Single-origin pour-overs brewed to order for coffee lovers.'},
+    {t:'Iced & cold brew', d:'Cold brew, iced lattes and seasonal signature drinks.'},
+    {t:'Saudi coffee & dates', d:'Traditional qahwa served with premium dates.'},
+    {t:'Tea selection', d:'Classic and herbal teas for every guest.'},
+    {t:'Sweets & pastries', d:'Curated bites paired with the coffee menu.'}],
+  evT:'Events we cater',
+  ev:['Corporate events & meetings','Conferences & exhibitions','Weddings & engagements','Private gatherings','Product launches','Graduations & celebrations'],
+  whyT:'Why Weekly Cup',
+  why:['Freshly roasted specialty beans','Trained, uniformed baristas','Full setup, service & clean-up','Scales from 50 to thousands of cups','Menu tailored to your event'],
+  pk:{eb:'Packages', title:'Hospitality packages', lead:'Priced per cup — choose the experience, we scale it to your guest count.', per:'/ cup', badge:'Most requested', volT:'Price by volume', volSub:'SAR, coffee only, excl. VAT', cupsCol:'Cups', off:'off'},
+  pkgs:{
+    essential:{n:'Essential', d:'Simple, warm hospitality.', i:['Filter coffee (batch brew)','Saudi coffee','Tea selection','Cups, lids & stirrers','Professional barista service']},
+    classic:{n:'Classic', d:'Our most requested package.', i:['Everything in Essential','Full espresso menu, hot & iced','Milk alternatives','Weekly Cup branded cups','Complete coffee bar setup']},
+    signature:{n:'Signature', d:'The full specialty experience.', i:['Everything in Classic','Single-origin V60 brewed to order','Seasonal signature drinks','Premium bar décor','Dedicated event coordinator']}},
+  gal:{eb:'Portfolio', title:'Moments we\'ve served', lead:'A glimpse of the events, bars and cups behind Weekly Cup.',
+    caps:['Corporate event — Riyadh','Coffee bar setup','Conference hospitality','Signature drinks','Private gathering','Saudi coffee corner'],
+    s1n:'50+', s1:'Events served', s2n:'20,000+', s2:'Cups poured', s3n:'100%', s3:'Specialty-grade beans'},
+  q:{eb:'Quotation', title:'Your quote', event:'Event', date:'Date', loc:'Location', cups:'Cups', pkg:'Package', dur:'Service', hrs:'hrs', team:'Baristas', st:'Coffee stations',
+    coffee:'Coffee service', disc:'Volume discount', sweets:'Sweets & pastries', pcs:'pieces', saudi:'Saudi coffee & dates corner', sleeves:'Custom-branded cup sleeves',
+    subtotal:'Subtotal', vat:'VAT (15%)', total:'Total', totalEx:'Total (excl. VAT)', perCup:'Effective price per cup', min:'Minimum order applied',
+    noprice:'Pricing shared on request — contact us for a tailored quote.',
+    terms:['Quote valid for {v} days from issue.','A 50% deposit confirms the booking; balance due before the event.','Final menu confirmed after consultation.','Venue to provide power and a setup area near the guests.']},
+  pr:{eb:'How it works', title:'From inquiry to last cup',
+    steps:[{t:'Inquiry',d:'Share your date, guest count and location.'},{t:'Menu & quote',d:'We tailor the menu and send your quote.'},{t:'Confirm',d:'A 50% deposit secures your date.'},{t:'Event day',d:'We arrive early, set up, serve and clean up.'}]},
+  inc:{t:'Every booking includes', i:['Professional espresso machines & grinders','Trained, uniformed baristas','Cups, lids, napkins & stirrers','Full bar setup & breakdown','Menu consultation before the event','Clean-up after service']},
+  ct:{title:'Let\'s make your next event memorable.', phone:'Phone / WhatsApp', ig:'Instagram', email:'Email', sign:'Specialty coffee catering'},
+  foot:'Specialty Coffee Catering', sar:'SAR', tbd:'To be confirmed'
+},
+ar:{
+  cover:{kicker:'ملف الضيافة', tag:'ضيافة القهوة المختصة', for:'مُعدّ لـ', guest:'ضيوفكم', cups:'كوب'},
+  about:{eb:'من نحن', title:'قهوة مختصة، تصل إلى ضيوفك أينما كانوا.', lead:'ويكلي كب تنقل بار قهوة مختصة متكامل إلى مناسبتك — باريستا مدرّبون، وبن محمّص طازج، وقائمة مصمّمة لضيوفك. من التجمعات الصغيرة إلى المؤتمرات بالآلاف، نتولى التجهيز والتقديم والتنظيف لتتفرغ أنت لمناسبتك.'},
+  svcT:'ماذا نقدّم',
+  svc:[
+    {t:'بار الإسبريسو', d:'لاتيه، كابتشينو، سبانش لاتيه، فلات وايت وأمريكانو — حار أو بارد.'},
+    {t:'القهوة المقطّرة V60', d:'محاصيل مختصة تُحضَّر حسب الطلب لمحبي القهوة.'},
+    {t:'المشروبات الباردة', d:'كولد برو، آيس لاتيه ومشروبات موسمية خاصة.'},
+    {t:'القهوة السعودية والتمر', d:'قهوة عربية أصيلة تُقدَّم مع تمر فاخر.'},
+    {t:'تشكيلة الشاي', d:'شاي كلاسيكي وأعشاب تناسب جميع الضيوف.'},
+    {t:'الحلا والمعجنات', d:'قطع مختارة تتناغم مع قائمة القهوة.'}],
+  evT:'المناسبات التي نخدمها',
+  ev:['فعاليات واجتماعات الشركات','المؤتمرات والمعارض','الأعراس والملكات','التجمعات الخاصة','إطلاق المنتجات','حفلات التخرج والاحتفالات'],
+  whyT:'لماذا ويكلي كب',
+  why:['بن مختص محمّص طازج','باريستا مدرّبون بزيّ موحّد','تجهيز وتقديم وتنظيف كامل','من 50 كوب إلى آلاف الأكواب','قائمة مصمّمة لمناسبتك'],
+  pk:{eb:'الباقات', title:'باقات الضيافة', lead:'التسعير بالكوب — اختر التجربة، ونحن نوسّعها حسب عدد ضيوفك.', per:'/ كوب', badge:'الأكثر طلباً', volT:'السعر حسب الكمية', volSub:'ر.س، القهوة فقط، غير شامل الضريبة', cupsCol:'الأكواب', off:'خصم'},
+  pkgs:{
+    essential:{n:'الأساسية', d:'ضيافة بسيطة ودافئة.', i:['قهوة مقطّرة (باتش برو)','قهوة سعودية','تشكيلة شاي','أكواب وأغطية وأعواد تحريك','خدمة باريستا احترافية']},
+    classic:{n:'الكلاسيكية', d:'الباقة الأكثر طلباً.', i:['كل ما في الأساسية','قائمة إسبريسو كاملة حار وبارد','بدائل الحليب','أكواب بشعار ويكلي كب','تجهيز بار قهوة متكامل']},
+    signature:{n:'المميّزة', d:'تجربة القهوة المختصة الكاملة.', i:['كل ما في الكلاسيكية','V60 من محاصيل مختصة حسب الطلب','مشروبات موسمية خاصة','ديكور بار فاخر','منسّق خاص للمناسبة']}},
+  gal:{eb:'أعمالنا', title:'لحظات قدّمناها', lead:'لمحة عن المناسبات والبارات والأكواب خلف ويكلي كب.',
+    caps:['فعالية شركة — الرياض','تجهيز بار القهوة','ضيافة مؤتمر','مشروبات خاصة','تجمّع خاص','ركن القهوة السعودية'],
+    s1n:'+50', s1:'مناسبة خدمناها', s2n:'+20,000', s2:'كوب قدّمناه', s3n:'100%', s3:'بن مختص'},
+  q:{eb:'عرض السعر', title:'عرض السعر الخاص بكم', event:'المناسبة', date:'التاريخ', loc:'الموقع', cups:'الأكواب', pkg:'الباقة', dur:'مدة الخدمة', hrs:'ساعات', team:'باريستا', st:'محطات قهوة',
+    coffee:'خدمة القهوة', disc:'خصم الكمية', sweets:'حلا ومعجنات', pcs:'قطعة', saudi:'ركن القهوة السعودية والتمر', sleeves:'أكمام أكواب بشعاركم',
+    subtotal:'المجموع الفرعي', vat:'ضريبة القيمة المضافة (15%)', total:'الإجمالي', totalEx:'الإجمالي (غير شامل الضريبة)', perCup:'السعر الفعلي للكوب', min:'تم تطبيق الحد الأدنى للطلب',
+    noprice:'الأسعار عند الطلب — تواصلوا معنا لعرض مخصّص.',
+    terms:['العرض ساري لمدة {v} يوماً من تاريخ الإصدار.','دفعة مقدمة 50% لتأكيد الحجز، والباقي قبل المناسبة.','تُعتمد القائمة النهائية بعد التنسيق.','يوفّر موقع المناسبة الكهرباء ومساحة تجهيز قريبة من الضيوف.']},
+  pr:{eb:'آلية العمل', title:'من الطلب حتى آخر كوب',
+    steps:[{t:'الطلب',d:'شاركنا التاريخ وعدد الضيوف والموقع.'},{t:'القائمة والعرض',d:'نصمّم القائمة ونرسل لك عرض السعر.'},{t:'التأكيد',d:'دفعة 50% تحجز موعدك.'},{t:'يوم المناسبة',d:'نصل مبكراً، نجهّز، نقدّم، وننظّف.'}]},
+  inc:{t:'كل حجز يشمل', i:['مكائن إسبريسو وطواحين احترافية','باريستا مدرّبون بزيّ موحّد','أكواب وأغطية ومناديل وأعواد','تجهيز البار وفكّه بالكامل','استشارة للقائمة قبل المناسبة','تنظيف بعد انتهاء الخدمة']},
+  ct:{title:'لنجعل مناسبتك القادمة لا تُنسى.', phone:'جوال / واتساب', ig:'انستقرام', email:'البريد الإلكتروني', sign:'ضيافة القهوة المختصة'},
+  foot:'ضيافة القهوة المختصة', sar:'ر.س', tbd:'يُحدَّد لاحقاً'
+}};
+
+DICT.en.q.extrasT='Add-ons & sweets'; DICT.ar.q.extrasT='الإضافات والحلا';
+Object.assign(DICT.en.ct, {wa:'WhatsApp'}); Object.assign(DICT.ar.ct, {wa:'واتساب'});
+DICT.en.qd = {title:'Quotation', no:'Quotation no.', issued:'Issue date', valid:'Valid until', from:'From', to:'Prepared for', event:'Event', desc:'Description', qty:'Qty', unit:'Unit price', amt:'Amount (SAR)', cr:'CR No.', vatno:'VAT No.', deposit:'Deposit to confirm ({p}%)', balance:'Balance before the event', pay:'Payment details', bank:'Bank', holder:'Account name', iban:'IBAN', includes:'Package includes', contact:'Contact', item:'item', flat:'1'};
+DICT.ar.qd = {title:'عرض سعر', no:'رقم العرض', issued:'تاريخ الإصدار', valid:'صالح حتى', from:'من', to:'مُعدّ لـ', event:'المناسبة', desc:'الوصف', qty:'الكمية', unit:'سعر الوحدة', amt:'المبلغ (ر.س)', cr:'السجل التجاري', vatno:'الرقم الضريبي', deposit:'عربون التأكيد ({p}%)', balance:'المتبقي قبل المناسبة', pay:'بيانات الدفع', bank:'البنك', holder:'اسم الحساب', iban:'الآيبان', includes:'تشمل الباقة', contact:'التواصل', item:'بند', flat:'1'};
+
+/* ================= UI strings ================= */
+const UI = {
+en:{
+  nav:{portfolio:'Portfolio', quote:'Get a quote', confirm:'Confirm & pay'},
+  p:{ctaT:'Ready to plan your event?', ctaB:'Build your quotation in under a minute.', go:'Get your quote →', dl:'Download portfolio (PDF)'},
+  q:{title:'Build your quote', sub:'Choose your cups, package and extras — your price updates instantly.',
+     s1:'How many cups?', s2:'Choose a package', s3:'Extras', s4:'Event details', s5:'Your details',
+     sweets:'Sweets & pastries', perCupPcs:'pieces per cup', saudi:'Saudi coffee & dates corner', sleeves:'Custom-branded cup sleeves',
+     event:'Event name', date:'Event date', hours:'Service duration (hours)', location:'Location / city',
+     company:'Company / organization', name:'Contact person', phone:'Mobile number', email:'Email (optional)', fileName:'PDF file name (optional)',
+     dl:'⬇ Download quotation (PDF)', share:'Share PDF', copy:'Copy as text', next:'Confirm order →', newq:'↺ Start a new quote', preview:'Quotation preview',
+     min:'Minimum order is {n} cups — the quote uses {n}.', perPiece:'{p} SAR / piece', flat:'{p} SAR flat', perCup:'{p} SAR / cup',
+     units:'units', pcs:'pieces', uPiece:'{p} SAR / piece', uCup:'{p} SAR / cup', uEvent:'{p} SAR each', yourQuote:'Your quote', ref:'Ref', total:'Total', incl:'incl. 15% VAT', excl:'excl. VAT', deposit:'Deposit to confirm', percup:'per cup', cupsU:'cups'},
+  c:{title:'Confirm your order', sub:'Three quick steps to secure your date.',
+     s1:'Review & confirm', s1b:'Check your order, then send your confirmation to Weekly Cup on WhatsApp.',
+     agree:'I have reviewed the quotation and agree to its terms.', wa1:'Confirm order on WhatsApp',
+     s2:'Pay the deposit', s2b:'Transfer the deposit to secure your booking. Use your order reference in the transfer note.',
+     amount:'Deposit amount', ref:'Transfer reference', copy:'Copy', copied:'Copied ✓', payOnline:'Pay deposit online',
+     s3:'Send the receipt', s3b:'Share your transfer receipt — your booking is confirmed once Weekly Cup confirms the deposit.', wa2:'Send receipt on WhatsApp',
+     need:'Please add your company, contact name and mobile number in the quote step first.', edit:'← Back to quote',
+     company:'Company', contact:'Contact', event:'Event', date:'Date', cups:'Cups', pkg:'Package', total:'Total', balance:'Balance before the event',
+     noBank:'Bank details will be shared by Weekly Cup on WhatsApp.'},
+  t:{pdfWait:'Preparing page {i} of {n}…', pdfOk:'PDF ready ✓', pdfFail:'Could not create the PDF', libs:'Still loading — try again in a few seconds', copied:'Copied ✓', shareNo:'Sharing is not supported here — the PDF was downloaded instead.', newq:'New quote started'},
+  wa:{hi:'Hello Weekly Cup 👋', confirm:'I would like to confirm this order:', ref:'Ref', company:'Company', contact:'Contact', event:'Event', cups:'Cups', pkg:'Package', extras:'Extras', total:'Total', deposit:'Deposit', receipt:'I have transferred the deposit of {a} SAR for order {r}. Receipt attached.', quote:'Weekly Cup — quotation', none:'None', hrs:'hrs'}
+},
+ar:{
+  nav:{portfolio:'ملف الأعمال', quote:'احسب عرضك', confirm:'التأكيد والدفع'},
+  p:{ctaT:'جاهز تخطط لمناسبتك؟', ctaB:'احسب عرض السعر في أقل من دقيقة.', go:'احسب عرضك ←', dl:'تحميل ملف الأعمال PDF'},
+  q:{title:'احسب عرض السعر', sub:'اختر عدد الأكواب والباقة والإضافات — والسعر يتحدّث مباشرة.',
+     s1:'كم كوب تحتاج؟', s2:'اختر الباقة', s3:'الإضافات', s4:'تفاصيل المناسبة', s5:'بياناتك',
+     sweets:'حلا ومعجنات', perCupPcs:'قطعة لكل كوب', saudi:'ركن القهوة السعودية والتمر', sleeves:'أكمام أكواب بشعاركم',
+     event:'اسم المناسبة', date:'تاريخ المناسبة', hours:'مدة الخدمة (ساعات)', location:'الموقع / المدينة',
+     company:'الشركة / الجهة', name:'اسم المسؤول', phone:'رقم الجوال', email:'البريد الإلكتروني (اختياري)', fileName:'اسم ملف الـ PDF (اختياري)',
+     dl:'⬇ تحميل عرض السعر PDF', share:'مشاركة الـ PDF', copy:'نسخ كنص', next:'تأكيد الطلب ←', newq:'↺ بدء عرض جديد', preview:'معاينة عرض السعر',
+     min:'الحد الأدنى للطلب {n} كوب — العرض محسوب على {n}.', perPiece:'{p} ر.س للقطعة', flat:'{p} ر.س مقطوع', perCup:'{p} ر.س للكوب',
+     units:'وحدة', pcs:'قطعة', uPiece:'{p} ر.س للقطعة', uCup:'{p} ر.س للكوب', uEvent:'{p} ر.س للوحدة', yourQuote:'عرضك', ref:'رقم', total:'الإجمالي', incl:'شامل ضريبة 15%', excl:'غير شامل الضريبة', deposit:'عربون التأكيد', percup:'للكوب', cupsU:'كوب'},
+  c:{title:'تأكيد الطلب', sub:'ثلاث خطوات سريعة لحجز موعدك.',
+     s1:'راجع وأكّد', s1b:'راجع طلبك، ثم أرسل التأكيد لويكلي كب على واتساب.',
+     agree:'راجعت عرض السعر وأوافق على شروطه.', wa1:'تأكيد الطلب على واتساب',
+     s2:'حوّل العربون', s2b:'حوّل العربون لحجز موعدك، واكتب رقم الطلب في ملاحظة التحويل.',
+     amount:'مبلغ العربون', ref:'مرجع التحويل', copy:'نسخ', copied:'تم النسخ ✓', payOnline:'ادفع العربون أونلاين',
+     s3:'أرسل الإيصال', s3b:'أرسل إيصال التحويل — يتأكد الحجز بعد ما تؤكد ويكلي كب استلام العربون.', wa2:'إرسال الإيصال على واتساب',
+     need:'أضف اسم الشركة واسم المسؤول ورقم الجوال في خطوة عرض السعر أولاً.', edit:'→ الرجوع لعرض السعر',
+     company:'الشركة', contact:'المسؤول', event:'المناسبة', date:'التاريخ', cups:'الأكواب', pkg:'الباقة', total:'الإجمالي', balance:'المتبقي قبل المناسبة',
+     noBank:'بيانات الحساب البنكي ترسلها ويكلي كب على واتساب.'},
+  t:{pdfWait:'جاري تجهيز الصفحة {i} من {n}…', pdfOk:'الـ PDF جاهز ✓', pdfFail:'تعذّر إنشاء الـ PDF', libs:'جاري التحميل — حاول بعد ثوانٍ', copied:'تم النسخ ✓', shareNo:'المشاركة غير مدعومة هنا — تم تحميل الملف بدلها.', newq:'تم بدء عرض جديد'},
+  wa:{hi:'السلام عليكم ويكلي كب 👋', confirm:'أبغى أأكد هذا الطلب:', ref:'رقم الطلب', company:'الجهة', contact:'المسؤول', event:'المناسبة', cups:'الأكواب', pkg:'الباقة', extras:'الإضافات', total:'الإجمالي', deposit:'العربون', receipt:'حوّلت العربون بمبلغ {a} ر.س للطلب {r}. مرفق الإيصال.', quote:'ويكلي كب — عرض سعر', none:'لا يوجد', hrs:'ساعات'}
+}};
+
+/* ================= Config (owner settings, baked into the page) ================= */
+const DEFAULT_CFG = {
+  packages:[
+    {id:'essential', on:true, price:9, name:{en:'Essential', ar:'الأساسية'}, desc:{en:'Simple, warm hospitality.', ar:'ضيافة بسيطة ودافئة.'},
+     items:{en:['Filter coffee (batch brew)','Saudi coffee','Tea selection','Cups, lids & stirrers','Professional barista service'], ar:['قهوة مقطّرة (باتش برو)','قهوة سعودية','تشكيلة شاي','أكواب وأغطية وأعواد تحريك','خدمة باريستا احترافية']}},
+    {id:'classic', on:true, price:15, name:{en:'Classic', ar:'الكلاسيكية'}, desc:{en:'Our most requested package.', ar:'الباقة الأكثر طلباً.'},
+     items:{en:['Everything in Essential','Full espresso menu, hot & iced','Milk alternatives','Weekly Cup branded cups','Complete coffee bar setup'], ar:['كل ما في الأساسية','قائمة إسبريسو كاملة حار وبارد','بدائل الحليب','أكواب بشعار ويكلي كب','تجهيز بار قهوة متكامل']}},
+    {id:'signature', on:true, price:20, name:{en:'Signature', ar:'المميّزة'}, desc:{en:'The full specialty experience.', ar:'تجربة القهوة المختصة الكاملة.'},
+     items:{en:['Everything in Classic','Single-origin V60 brewed to order','Seasonal signature drinks','Premium bar décor','Dedicated event coordinator'], ar:['كل ما في الكلاسيكية','V60 من محاصيل مختصة حسب الطلب','مشروبات موسمية خاصة','ديكور بار فاخر','منسّق خاص للمناسبة']}}
+  ],
+  featured:'classic',
+  addons:[
+    {id:'sweets', on:true, unit:'piece', price:7, ratio:1, name:{en:'Assorted sweets', ar:'حلا مشكّل'}},
+    {id:'croissant', on:true, unit:'piece', price:6, ratio:0.5, name:{en:'Mini croissants', ar:'ميني كرواسون'}},
+    {id:'saudi', on:true, unit:'event', price:450, ratio:1, name:{en:'Saudi coffee & dates corner', ar:'ركن القهوة السعودية والتمر'}},
+    {id:'sleeves', on:true, unit:'cup', price:1.5, ratio:1, name:{en:'Custom-branded cup sleeves', ar:'أكمام أكواب بشعاركم'}}
+  ],
+  tiers:[[200,5],[500,8],[1000,12],[2000,15]],
+  cph:60, minCups:50, validity:14, depositPct:50, svcOff:[],
+  business:{name:'Weekly Cup', cr:'', vat:'', city:'Riyadh'},
+  contact:{phone:'', whatsapp:'', ig:'@weeklycup', email:''},
+  bank:{bank:'', holder:'', iban:''}, payLink:'',
+  gallery:[null,null,null,null,null,null], ov:{en:{},ar:{}}
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function deepMerge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) deepMerge(a[k],b[k]); else a[k]=b[k]; } return a; }
+let BAKED={}; try{ BAKED = JSON.parse(document.getElementById('cfg').textContent||'{}'); }catch(e){}
+let C = deepMerge(clone(DEFAULT_CFG), BAKED);
+const LSA='wc_admin_cfg_v3', LSC='wc_client_v3', LSF='wc_admin_flag';
+try{ const a=localStorage.getItem(LSA); if(a) C=deepMerge(C, JSON.parse(a)); }catch(e){}
+function saveAdmin(){ try{ localStorage.setItem(LSA, JSON.stringify(C)); }catch(e){ try{ const c=clone(C); c.gallery=c.gallery.map(()=>null); localStorage.setItem(LSA, JSON.stringify(c)); }catch(_){} } }
+
+/* ================= Client state ================= */
+const DEFAULT_S = {lang:'en', cups:500, hours:4, pkg:'', addons:{},
+  client:'', contactName:'', contactPhone:'', contactEmail:'', event:'', date:'', location:'', fileName:'', ref:'', issued:'', agreed:false};
+let S = clone(DEFAULT_S);
+try{ const s=localStorage.getItem(LSC); if(s) S=Object.assign(S, JSON.parse(s)); }catch(e){}
+if(!S.addons||typeof S.addons!=='object') S.addons={};
+function saveS(){ try{ localStorage.setItem(LSC, JSON.stringify(S)); }catch(e){} }
+function newRef(){ const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  S.ref = `WC-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;
+  S.issued = d.toISOString().slice(0,10); }
+if(!S.ref) newRef();
+
+let ADMIN=false; try{ ADMIN = localStorage.getItem(LSF)==='1'; }catch(e){}
+if(location.hash==='#admin'){ ADMIN=true; try{ localStorage.setItem(LSF,'1'); }catch(e){} }
+
+/* ================= Helpers ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick = (o,path) => path.split('.').reduce((x,k)=>x==null?x:x[k], o);
+function get(path){ const ov=(C.ov&&C.ov[S.lang])||{}; if(path in ov) return ov[path]; return pick(DICT[S.lang], path); }
+function u(path, vars){ let s = pick(UI[S.lang], path) ?? path; if(vars) for(const k in vars) s=s.split('{'+k+'}').join(vars[k]); return s; }
+const E = (k, tag='span', cls='') => `<${tag} class="ed ${cls}" data-k="${k}">${esc(get(k))}</${tag}>`;
+const L = o => (o && (o[S.lang] || o.en || o.ar)) || '';
+const n0 = v => Math.round(v).toLocaleString('en-US');
+const n2 = v => (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const SAR = () => get('sar');
+const moneyT = v => `${n0(v)} ${SAR()}`;
+function addDays(iso, d){ const x=new Date(iso+'T00:00'); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); }
+function fmtDate(d){ if(!d) return get('tbd'); try{ return new Date(d+'T00:00').toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return d; } }
+function waDigits(){ let d=String(C.contact.whatsapp||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); if(d.startsWith('05')) d='966'+d.slice(1); else if(d.startsWith('5')&&d.length===9) d='966'+d; return d.length>=11?d:''; }
+const pkgs = () => C.packages.filter(p=>p.on);
+function curPkg(){ const ps=pkgs(); let p=ps.find(x=>x.id===S.pkg); if(!p){ p=ps.find(x=>x.id===C.featured)||ps[0]||null; if(p) S.pkg=p.id; } return p; }
+const pkgItems = p => { const a=p.items&&p.items[S.lang]; return (a&&a.length)?a:((p.items&&(p.items.en&&p.items.en.length?p.items.en:p.items.ar))||[]); };
+const addons = () => C.addons.filter(a=>a.on);
+const unitLabel = a => u(a.unit==='piece'?'q.uPiece':a.unit==='cup'?'q.uCup':'q.uEvent',{p:n2(a.price)});
+
+function tierPct(cups){ let p=0; [...C.tiers].sort((a,b)=>a[0]-b[0]).forEach(([c,pc])=>{ if(cups>=c) p=pc; }); return p; }
+function calc(){
+  const asked=Math.max(1,+S.cups||0), cups=Math.max(asked,+C.minCups||1);
+  const pk=curPkg(), price=pk?(+pk.price||0):0, base=cups*price;
+  const discPct=Math.min(100,tierPct(cups)), disc=base*discPct/100;
+  const ex = addons().filter(a=>S.addons[a.id]&&S.addons[a.id].sel).map(a=>{
+    const st=S.addons[a.id]; let qty;
+    if(a.unit==='piece') qty=Math.ceil(cups*(st.ratio!=null?+st.ratio:(+a.ratio||1)));
+    else if(a.unit==='cup') qty=cups;
+    else qty=Math.max(1,Math.round(+st.qty||1));
+    return {a, qty, unit:+a.price||0, amount:qty*(+a.price||0)};
+  });
+  const exTotal=ex.reduce((s,x)=>s+x.amount,0);
+  const sub=base-disc+exTotal, vat=sub*0.15, total=sub+vat, dep=total*(+C.depositPct||0)/100;
+  const hours=Math.max(0.5,+S.hours||1), baristas=Math.max(1,Math.ceil(cups/(hours*(+C.cph||60)))), stations=Math.max(1,Math.ceil(baristas/2));
+  return {asked,cups,minApplied:cups>asked,pk,price,base,discPct,disc,ex,exTotal,sub,vat,total,perCup:total/cups,dep,bal:total-dep,baristas,stations,hours};
+}
+
+/* ================= Icons ================= */
+const ICON = {
+  cup:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>`,
+  v60:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M4 5h16l-6 9h-4L4 5z"/><path d="M8 18h8M12 14v4"/></svg>`,
+  ice:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M6 6h12l-1.5 14h-9L6 6z"/><path d="M14 2l-2 4"/><rect x="9" y="10" width="3" height="3"/><rect x="12.5" y="13" width="3" height="3"/></svg>`,
+  dallah:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M9 4h6l-1 3h-4L9 4z"/><path d="M8 20h8l1-7a5 5 0 0 0-10 0l1 7z"/><path d="M17 12l4-4"/></svg>`,
+  tea:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M5 10h12v3a6 6 0 0 1-12 0v-3z"/><path d="M17 11h1a2 2 0 0 1 0 4h-1.3"/><path d="M11 3v4"/><rect x="9.5" y="6" width="3" height="3"/></svg>`,
+  cake:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B28A" stroke-width="1.6"><path d="M4 20h16v-7H4v7z"/><path d="M4 16c2 1.5 4-1.5 6 0s4-1.5 6 0 4-1.5 4 0"/><path d="M12 13V9M12 6v.5"/></svg>`
+};
+const SVC_IC=['cup','v60','ice','dallah','tea','cake'];
+const bigCup = `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="rgba(201,178,138,.55)" stroke-width="0.8"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>`;
+
+/* ================= Portfolio pages ================= */
+let pageNo=0;
+const foot = () => `<div class="foot"><span class="wm">WEEKLY CUP</span><span>${esc(get('foot'))}</span><span>${String(++pageNo).padStart(2,'0')}</span></div>`;
+function pCover(){
+  return `<section class="page cover">
+    <div class="ring" style="width:900px;height:900px;left:-53px;top:111px"></div>
+    <div class="ring" style="width:640px;height:640px;left:77px;top:241px"></div>
+    <div class="ring" style="width:380px;height:380px;left:207px;top:371px"></div>
+    <div class="kicker">${E('cover.kicker')}<span>${new Date().getFullYear()}</span></div>
+    <div class="center"><div class="brand wm">WEEKLY CUP</div>${E('cover.tag','div','tag')}</div>
+    <div class="for">
+      <div>${E('cover.for','small')}<div class="who">${esc(get('cover.guest'))}</div></div>
+      <div class="cupsbadge"><div class="n">${n0(C.minCups)} – 3,000+</div><div style="opacity:.7">${esc(get('cover.cups'))}</div></div>
+    </div></section>`;
+}
+function pAbout(){
+  const off=C.svcOff||[];
+  const svc = DICT[S.lang].svc.map((_,i)=>off.includes(i)?'':`<div class="svc"><div class="ic">${ICON[SVC_IC[i]]}</div>${E(`svc.${i}.t`,'h4')}${E(`svc.${i}.d`,'p')}</div>`).join('');
+  const ev = DICT[S.lang].ev.map((_,i)=>`<li>${E(`ev.${i}`)}</li>`).join('');
+  const why = DICT[S.lang].why.map((_,i)=>`<li>${E(`why.${i}`)}</li>`).join('');
+  return `<section class="page"><div class="pad">
+    ${E('about.eb','div','eyebrow')}${E('about.title','h2','disp')}${E('about.lead','p','lead')}
+    <div class="rule"></div>${E('svcT','h3','disp')}<div class="grid3" style="margin-top:12px">${svc}</div>
+    <div class="rule"></div>
+    <div class="two"><div>${E('evT','h3','disp')}<ul class="list">${ev}</ul></div><div>${E('whyT','h3','disp')}<ul class="list">${why}</ul></div></div>
+  </div>${foot()}</section>`;
+}
+function pPackages(){
+  const ps=pkgs(), cols=Math.max(1,Math.min(3,ps.length));
+  const cards = ps.map(p=>`<div class="pkg ${p.id===C.featured?'sel':''}">
+      ${p.id===C.featured?E('pk.badge','div','badge'):''}
+      <div class="nm">${esc(L(p.name))}</div><div class="ds">${esc(L(p.desc))}</div>
+      <div class="pr">${n2(p.price)} <small>${SAR()} ${esc(get('pk.per'))}</small></div>
+      <ul>${pkgItems(p).map(it=>`<li>${esc(it)}</li>`).join('')}</ul></div>`).join('');
+  const rows=[100,200,500,1000,2000].filter(v=>v>=C.minCups).map(v=>{ const pct=tierPct(v);
+    return `<tr><td>${n0(v)} ${pct?`<span class="disc">· ${pct}% ${esc(get('pk.off'))}</span>`:''}</td>${ps.map(p=>`<td class="num">${n0(v*p.price*(1-pct/100))}</td>`).join('')}</tr>`;}).join('');
+  const ex = addons();
+  const exList = ex.length?`<div class="rule" style="margin:18px 0"></div>${E('q.extrasT','h3','disp')}<ul class="list tight" style="display:grid;grid-template-columns:repeat(${ex.length>4?3:2},1fr);column-gap:22px">${ex.map(a=>`<li>${esc(L(a.name))} <span style="color:var(--mute);margin-inline-start:auto">${esc(unitLabel(a))}</span></li>`).join('')}</ul>`:'';
+  return `<section class="page"><div class="pad">
+    ${E('pk.eb','div','eyebrow')}${E('pk.title','h2','disp')}${E('pk.lead','p','lead')}
+    <div class="pkgs" style="margin-top:26px;grid-template-columns:repeat(${cols},1fr)">${cards}</div>
+    <div class="rule"></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">${E('pk.volT','h3','disp')}${E('pk.volSub','span','eyebrow')}</div>
+    <table class="vt"><thead><tr><th>${esc(get('pk.cupsCol'))}</th>${ps.map(p=>`<th class="num">${esc(L(p.name))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    ${exList}
+  </div>${foot()}</section>`;
+}
+function pGallery(){
+  const tiles = C.gallery.map((img,i)=>`<div class="tile">
+      ${img?`<img src="${img}" alt="">`:`<div class="ph">${bigCup}</div>`}
+      ${E(`gal.caps.${i}`,'div','cap')}
+      <div class="add" data-up="${i}">${img?'تغيير الصورة':'＋ إضافة صورة'}</div>
+      ${img?`<div class="add rm" data-rm="${i}">حذف</div>`:''}
+    </div>`).join('');
+  return `<section class="page"><div class="pad">
+    ${E('gal.eb','div','eyebrow')}${E('gal.title','h2','disp')}${E('gal.lead','p','lead')}
+    <div class="gal" style="margin-top:24px">${tiles}</div>
+    <div class="stats">${[1,2,3].map(i=>`<div class="stat">${E(`gal.s${i}n`,'b')}${E(`gal.s${i}`)}</div>`).join('')}</div>
+  </div>${foot()}</section>`;
+}
+function pContact(){
+  const steps = DICT[S.lang].pr.steps.map((_,i)=>`<div class="step"><div class="n">0${i+1}</div>${E(`pr.steps.${i}.t`,'h4')}${E(`pr.steps.${i}.d`,'p')}</div>`).join('');
+  const inc = DICT[S.lang].inc ? `<div class="rule"></div>${E('inc.t','h3','disp')}<ul class="list" style="display:grid;grid-template-columns:1fr 1fr;column-gap:28px">${DICT[S.lang].inc.i.map((_,i)=>`<li>${E(`inc.i.${i}`)}</li>`).join('')}</ul>` : '';
+  const wa = waDigits();
+  const cells=[];
+  if(wa||C.contact.phone) cells.push(`<div><small>${esc(get(wa?'ct.wa':'ct.phone'))}</small><b>${esc(wa?('+'+wa):C.contact.phone)}</b></div>`);
+  if(C.contact.ig) cells.push(`<div><small>${esc(get('ct.ig'))}</small><b>${esc(C.contact.ig)}</b></div>`);
+  if(C.contact.email) cells.push(`<div><small>${esc(get('ct.email'))}</small><b>${esc(C.contact.email)}</b></div>`);
+  return `<section class="page"><div class="pad">
+    ${E('pr.eb','div','eyebrow')}${E('pr.title','h2','disp')}
+    <div class="steps" style="margin-top:22px">${steps}</div>${inc}
+  </div>
+  <div class="contact">${E('ct.title','h2','disp')}
+    <div class="crow">${cells.join('')}</div>
+    <div class="big"><div class="wm">WEEKLY CUP</div>${E('ct.sign','span')}</div>
+  </div></section>`;
+}
+const portfolioHTML = () => { pageNo=0; return pCover()+pAbout()+pPackages()+pGallery()+pContact(); };
+
+/* ================= Quotation document ================= */
+function quotationHTML(){
+  const c=calc(), q=k=>esc(get('qd.'+k)), pkgName=c.pk?L(c.pk.name):'—';
+  const rows=[];
+  rows.push(`<tr><td>${esc(get('q.coffee'))} — ${esc(pkgName)}<small>${c.hours} ${esc(get('q.hrs'))} · ${c.baristas} ${esc(get('q.team'))} · ${c.stations} ${esc(get('q.st'))}${c.minApplied?' · '+esc(get('q.min')):''}</small></td><td class="num">${n0(c.cups)}</td><td class="num">${n2(c.price)}</td><td class="num">${n0(c.base)}</td></tr>`);
+  if(c.disc>0) rows.push(`<tr class="neg"><td>${esc(get('q.disc'))} (${n2(c.discPct)}%)</td><td class="num">—</td><td class="num">—</td><td class="num">− ${n0(c.disc)}</td></tr>`);
+  c.ex.forEach(x=>rows.push(`<tr><td>${esc(L(x.a.name))}</td><td class="num">${n0(x.qty)}</td><td class="num">${n2(x.unit)}</td><td class="num">${n0(x.amount)}</td></tr>`));
+  const inc = c.pk?pkgItems(c.pk).map(esc).join(' · '):'';
+  const terms = DICT[S.lang].q.terms.map((_,i)=>`<li>${esc(get(`q.terms.${i}`)).replace('{v}', C.validity)}</li>`).join('');
+  const hasBank = C.bank.iban || C.bank.bank;
+  const wa=waDigits();
+  return `<section class="page qd">
+    <div class="band"><div><div class="wm">WEEKLY CUP</div><div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:6px">${esc(get('foot'))}</div></div>
+      <div><div class="tt">${q('title')}</div><div class="meta"><span>${q('no')}:&nbsp; <b>${esc(S.ref)}</b></span><span>${q('issued')}:&nbsp; <b>${esc(fmtDate(S.issued))}</b></span><span>${q('valid')}:&nbsp; <b>${esc(fmtDate(addDays(S.issued, +C.validity||14)))}</b></span></div></div></div>
+    <div class="body">
+      <div class="parties">
+        <div class="party"><small>${q('from')}</small><b>${esc(C.business.name)}</b>${C.business.cr?`${q('cr')}: ${esc(C.business.cr)}<br>`:''}${C.business.vat?`${q('vatno')}: ${esc(C.business.vat)}<br>`:''}${(wa||C.contact.phone)?`<span style="direction:ltr;unicode-bidi:isolate">${esc(wa?('+'+wa):C.contact.phone)}</span><br>`:''}${esc(C.contact.email)}</div>
+        <div class="party"><small>${q('to')}</small><b>${esc(S.client||get('tbd'))}</b>${esc(S.contactName)}${S.contactName?'<br>':''}<span style="direction:ltr;unicode-bidi:isolate">${esc(S.contactPhone)}</span>${S.contactEmail?'<br>'+esc(S.contactEmail):''}</div>
+        <div class="party"><small>${q('event')}</small><b>${esc(S.event||get('tbd'))}</b>${esc(fmtDate(S.date))}<br>${esc(S.location||'')}</div>
+      </div>
+      <table class="it"><thead><tr><th>${q('desc')}</th><th class="num">${q('qty')}</th><th class="num">${q('unit')}</th><th class="num">${q('amt')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      <div class="tots">
+        <div class="incl"><b>${q('includes')} — ${esc(pkgName)}</b>${inc}</div>
+        <div>
+          <div class="tline"><span>${esc(get('q.subtotal'))}</span><span>${moneyT(c.sub)}</span></div>
+          <div class="tline"><span>${esc(get('q.vat'))}</span><span>${moneyT(c.vat)}</span></div>
+          <div class="tbig"><span>${esc(get('q.total'))}</span><b>${moneyT(c.total)}</b></div>
+          <div class="depo"><div class="tline"><span>${q('deposit').replace('{p}',C.depositPct)}</span><b>${moneyT(c.dep)}</b></div><div class="tline"><span>${q('balance')}</span><b>${moneyT(c.bal)}</b></div></div>
+        </div>
+      </div>
+      ${hasBank?`<div class="pay"><div><small>${q('bank')}</small><b>${esc(C.bank.bank)}</b></div><div><small>${q('holder')}</small><b>${esc(C.bank.holder)}</b></div><div><small>${q('iban')}</small><b>${esc(C.bank.iban)}</b></div></div>`:''}
+      <ul class="terms">${terms}</ul>
+    </div>
+    <div class="foot"><span class="wm">WEEKLY CUP</span><span style="direction:ltr;unicode-bidi:isolate">${esc(S.ref)}</span><span style="direction:ltr;unicode-bidi:isolate">${esc(C.contact.ig)}</span></div>
+  </section>`;
+}
+
+/* ================= Render ================= */
+let VIEW='portfolio';
+function applyUI(){
+  document.documentElement.lang=S.lang; document.documentElement.dir = S.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-u]').forEach(el=>el.textContent=u(el.dataset.u));
+  $('bLang').textContent = S.lang==='ar'?'English':'عربي';
+  $('bAdmin').classList.toggle('hide', !ADMIN);
+}
+function zoomFit(container){
+  const w=Math.min(window.innerWidth, document.documentElement.clientWidth)-28;
+  const z=Math.min(1, w/794);
+  container.querySelectorAll('.page').forEach(p=>p.style.zoom=z);
+}
+function renderPortfolio(){ $('portPages').innerHTML = portfolioHTML(); applyEdit(); zoomFit($('portPages')); renderAdmin(); }
+function renderExtras(c){
+  const ex=addons(); $('exCard').classList.toggle('hide', !ex.length);
+  if($('extras').contains(document.activeElement) && document.activeElement.tagName==='INPUT' && document.activeElement.type==='number'){
+    ex.forEach(a=>{ const sp=$('exq_'+a.id), x=c.ex.find(y=>y.a.id===a.id); if(sp&&x) sp.textContent = a.unit==='piece'?`= ${n0(x.qty)} ${u('q.pcs')}`:''; }); return;
+  }
+  $('extras').innerHTML = ex.map(a=>{ const st=S.addons[a.id]||{}, sel=!!st.sel, x=c.ex.find(y=>y.a.id===a.id); let sub='';
+    if(sel&&a.unit==='piece') sub=`<div class="mini"><input type="number" data-ratio="${a.id}" min="0" step="0.25" inputmode="decimal" value="${st.ratio!=null?st.ratio:(a.ratio||1)}"><span>${esc(u('q.perCupPcs'))} <b id="exq_${a.id}">= ${n0(x?x.qty:0)} ${esc(u('q.pcs'))}</b></span></div>`;
+    if(sel&&a.unit==='event') sub=`<div class="mini"><input type="number" data-qty="${a.id}" min="1" step="1" inputmode="numeric" value="${st.qty||1}"><span>${esc(u('q.units'))}</span></div>`;
+    return `<div class="ex"><div class="t"><b>${esc(L(a.name))}</b><small>${esc(unitLabel(a))}</small>${sub}</div><label class="sw"><input type="checkbox" data-ad="${a.id}" ${sel?'checked':''}><i></i></label></div>`; }).join('');
+}
+function renderQuote(){
+  const c=calc();
+  if(document.activeElement!==$('cups')) $('cups').value=S.cups;
+  $('cupsR').value=Math.min(3000,S.cups);
+  document.querySelectorAll('#presets .chip').forEach(ch=>ch.classList.toggle('on', +ch.dataset.v===+S.cups));
+  const mh=$('minHint'); mh.classList.toggle('hide', !c.minApplied); mh.textContent=u('q.min',{n:n0(C.minCups)});
+  $('pkcards').style.gridTemplateColumns = `repeat(${Math.max(1,Math.min(3,pkgs().length))},1fr)`;
+  $('pkcards').innerHTML = pkgs().map(p=>`<button class="pkc ${S.pkg===p.id?'on':''}" data-v="${esc(p.id)}"><b>${esc(L(p.name))}</b><span>${esc(L(p.desc))}</span><div class="pp">${n2(p.price)} <small style="font-weight:400;font-size:12px;color:var(--mute)">${SAR()} ${esc(get('pk.per'))}</small></div><ul>${pkgItems(p).map(it=>`<li>${esc(it)}</li>`).join('')}</ul></button>`).join('');
+  renderExtras(c);
+  ['event','date','hours','location','client','contactName','contactPhone','contactEmail','fileName'].forEach(k=>{ if(document.activeElement!==$(k)) $(k).value=S[k]??''; });
+  const Ls=[];
+  Ls.push(`<div class="ln"><span>${n0(c.cups)} × ${esc(c.pk?L(c.pk.name):'—')}</span><span>${moneyT(c.base)}</span></div>`);
+  if(c.disc>0) Ls.push(`<div class="ln neg"><span>${esc(get('q.disc'))} ${n2(c.discPct)}%</span><span>− ${moneyT(c.disc)}</span></div>`);
+  c.ex.forEach(x=>Ls.push(`<div class="ln"><span>${esc(L(x.a.name))}${x.a.unit!=='cup'?` (${n0(x.qty)})`:''}</span><span>${moneyT(x.amount)}</span></div>`));
+  Ls.push(`<div class="ln"><span>${esc(get('q.vat'))}</span><span>${moneyT(c.vat)}</span></div>`);
+  $('sumCard').innerHTML = `<div class="ref"><span>${esc(u('q.yourQuote'))}</span><span>${esc(u('q.ref'))} ${esc(S.ref)}</span></div>
+    <div class="lines">${Ls.join('')}</div>
+    <div class="tot"><div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small></div><b>${n0(c.total)} <small>${SAR()}</small></b></div>
+    <div style="text-align:end;font-size:12px;color:rgba(255,255,255,.65);margin-top:4px">${n2(c.perCup)} ${SAR()} ${esc(u('q.percup'))} · ${c.baristas} ${esc(get('q.team'))}</div>
+    <div class="dep"><span>${esc(u('q.deposit'))} (${C.depositPct}%)</span><b>${moneyT(c.dep)}</b></div>`;
+  $('mbar').innerHTML = `<div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small><b>${n0(c.total)} ${SAR()}</b></div><a class="b pri" href="#confirm">${esc(u('q.next'))}</a>`;
+  $('qPreview').innerHTML = quotationHTML(); zoomFit($('qPreview'));
+  saveS();
+}
+function renderConfirm(){
+  const c=calc(), ok = S.client.trim() && S.contactName.trim() && S.contactPhone.trim();
+  const wa=waDigits();
+  let h = `<div class="card"><div class="kv">
+      <span>${esc(u('c.company'))}</span><b>${esc(S.client||'—')}</b>
+      <span>${esc(u('c.contact'))}</span><b>${esc(S.contactName||'—')} <span style="direction:ltr;unicode-bidi:isolate;color:var(--mute)">${esc(S.contactPhone)}</span></b>
+      <span>${esc(u('c.event'))}</span><b>${esc(S.event||get('tbd'))}</b>
+      <span>${esc(u('c.date'))}</span><b>${esc(fmtDate(S.date))}</b>
+      <span>${esc(u('c.cups'))}</span><b>${n0(c.cups)}</b>
+      <span>${esc(u('c.pkg'))}</span><b>${esc(c.pk?L(c.pk.name):'—')}</b>
+      ${c.ex.length?`<span>${esc(u('wa.extras'))}</span><b>${c.ex.map(x=>esc(L(x.a.name))).join(S.lang==='ar'?'، ':', ')}</b>`:''}
+      <span>${esc(u('c.total'))}</span><b style="color:var(--g);font-weight:600">${moneyT(c.total)}</b>
+      <span>${esc(u('q.deposit'))} (${C.depositPct}%)</span><b style="color:var(--g);font-weight:600">${moneyT(c.dep)}</b>
+      <span>${esc(u('c.balance'))}</span><b>${moneyT(c.bal)}</b>
+    </div><a class="b sec" href="#quote" style="margin-top:12px">${esc(u('c.edit'))}</a></div>`;
+  if(!ok){ $('cBody').innerHTML = h + `<div class="warnbox">${esc(u('c.need'))}</div>`; return; }
+  const hasBank = C.bank.iban || C.bank.bank;
+  h += `<div class="card cstep ${S.agreed?'done':''}"><div class="num">1</div><div>
+      <h4>${esc(u('c.s1'))}</h4><p>${esc(u('c.s1b'))}</p>
+      <label class="agree"><input type="checkbox" id="agree" ${S.agreed?'checked':''}><span>${esc(u('c.agree'))}</span></label>
+      <div class="b2"><a class="b wa ${S.agreed&&wa?'':'dis'}" id="wa1" target="_blank" rel="noopener" href="${wa?waLink(waMsg('confirm')):'#'}">${esc(u('c.wa1'))}</a>
+      <button class="b sec" id="bQuotePdf2">${esc(u('q.dl'))}</button></div>
+    </div></div>
+    <div class="card cstep"><div class="num">2</div><div>
+      <h4>${esc(u('c.s2'))}</h4><p>${esc(u('c.s2b'))}</p>
+      <div class="bank">
+        <div class="r"><div><small>${esc(u('c.amount'))}</small><b>${n2(Math.round(c.dep*100)/100)} ${SAR()}</b></div><button class="cp" data-copy="${(Math.round(c.dep*100)/100).toFixed(2)}">${esc(u('c.copy'))}</button></div>
+        <div class="r"><div><small>${esc(u('c.ref'))}</small><b>${esc(S.ref)}</b></div><button class="cp" data-copy="${esc(S.ref)}">${esc(u('c.copy'))}</button></div>
+        ${hasBank?`
+        <div class="r"><div><small>${esc(get('qd.bank'))}</small><b>${esc(C.bank.bank)}</b></div></div>
+        <div class="r"><div><small>${esc(get('qd.holder'))}</small><b>${esc(C.bank.holder)}</b></div><button class="cp" data-copy="${esc(C.bank.holder)}">${esc(u('c.copy'))}</button></div>
+        <div class="r"><div><small>${esc(get('qd.iban'))}</small><b>${esc(C.bank.iban)}</b></div><button class="cp" data-copy="${esc(String(C.bank.iban).replace(/\s/g,''))}">${esc(u('c.copy'))}</button></div>`:
+        `<div class="r"><div><small>${esc(get('qd.iban'))}</small><b style="font-weight:400;color:var(--mute)">${esc(u('c.noBank'))}</b></div></div>`}
+      </div>
+      ${C.payLink?`<a class="b pri" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(C.payLink)}">${esc(u('c.payOnline'))}</a>`:''}
+    </div></div>
+    <div class="card cstep"><div class="num">3</div><div>
+      <h4>${esc(u('c.s3'))}</h4><p>${esc(u('c.s3b'))}</p>
+      <a class="b wa ${wa?'':'dis'}" target="_blank" rel="noopener" href="${wa?waLink(waMsg('receipt')):'#'}">${esc(u('c.wa2'))}</a>
+    </div></div>`;
+  if(!wa) h += `<div class="warnbox">${S.lang==='ar'?'رقم واتساب ويكلي كب غير مضاف بعد.':'Weekly Cup WhatsApp number is not set yet.'}</div>`;
+  $('cBody').innerHTML = h;
+}
+function render(){
+  applyUI(); curPkg();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+VIEW));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on', a.dataset.v===VIEW));
+  if(VIEW==='portfolio') renderPortfolio();
+  if(VIEW==='quote') renderQuote();
+  if(VIEW==='confirm') renderConfirm();
+  saveS();
+}
+function route(){ const h=location.hash.replace('#',''); VIEW = ['portfolio','quote','confirm'].includes(h)?h:(VIEW||'portfolio'); render(); window.scrollTo(0,0); }
+window.addEventListener('hashchange', route);
+window.addEventListener('resize', ()=>{ zoomFit($('portPages')); zoomFit($('qPreview')); });
+
+/* ================= WhatsApp ================= */
+const waLink = (msg, num) => `https://wa.me/${num||waDigits()}?text=${encodeURIComponent(msg)}`;
+function summaryText(){
+  const c=calc(), w=k=>u('wa.'+k);
+  const ex=c.ex.map(x=>`${L(x.a.name)}${x.a.unit!=='cup'?` (${n0(x.qty)})`:''}`);
+  return [
+    `${w('ref')}: ${S.ref}`,
+    `${w('company')}: ${S.client||'—'}`,
+    `${w('contact')}: ${S.contactName||'—'} — ${S.contactPhone||'—'}`,
+    `${w('event')}: ${S.event||'—'} | ${fmtDate(S.date)} | ${S.location||'—'}`,
+    `${w('cups')}: ${n0(c.cups)} — ${w('pkg')}: ${c.pk?L(c.pk.name):'—'} (${c.hours} ${w('hrs')})`,
+    `${w('extras')}: ${ex.length?ex.join(S.lang==='ar'?'، ':', '):w('none')}`,
+    `${w('total')}: ${moneyT(c.total)} (${u('q.incl')})`,
+    `${w('deposit')} (${C.depositPct}%): ${moneyT(c.dep)}`
+  ].join('\n');
+}
+function waMsg(kind){
+  if(kind==='receipt') return `${u('wa.hi')}\n${u('wa.receipt',{a:n2(Math.round(calc().dep*100)/100), r:S.ref})}`;
+  return `${u('wa.hi')}\n${u('wa.confirm')}\n\n${summaryText()}`;
+}
+
+/* ================= PDF ================= */
+let dl=null;
+(async()=>{ try{ if(window.claude&&window.claude.use){ dl = await window.claude.use('downloads'); } }catch(e){ dl=null; } })();
+function toast(m,ms=2600){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),ms); }
+async function makePdf(html){
+  if(!window.jspdf||!window.html2canvas) throw new Error(u('t.libs'));
+  const wasEdit=editing; editing=false; applyEdit();
+  const off=$('offscreen'); off.setAttribute('dir', S.lang==='ar'?'rtl':'ltr'); off.innerHTML=html;
+  try{
+    await document.fonts.ready;
+    const pages=[...off.querySelectorAll('.page')];
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    for(let i=0;i<pages.length;i++){
+      toast(u('t.pdfWait',{i:i+1,n:pages.length}),10000);
+      const cv=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#F5F0E6',logging:false});
+      if(i>0) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297,undefined,'FAST');
+    }
+    return pdf;
+  } finally { off.innerHTML=''; editing=wasEdit; applyEdit(); }
+}
+const clean = x => String(x||'').replace(/[\\/:*?"<>|]+/g,'').trim();
+function quoteName(){ let n=clean(S.fileName); if(!n) n=`WeeklyCup-Quotation-${S.ref}${S.client?'-'+clean(S.client):''}`.replace(/\s+/g,'-'); return /\.pdf$/i.test(n)?n:n+'.pdf'; }
+const portName = () => `WeeklyCup-Portfolio-${S.lang.toUpperCase()}.pdf`;
+async function saveBlob(blob, name){
+  if(dl){ await dl.save({filename:name, data:blob}); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function doPdf(kind, share){
+  const btns=[...document.querySelectorAll('button.b,.pill')]; btns.forEach(b=>b.disabled=true);
+  try{
+    const pdf = await makePdf(kind==='quote'?quotationHTML():portfolioHTML());
+    const name = kind==='quote'?quoteName():portName();
+    const blob = pdf.output('blob');
+    if(share){
+      const file = new File([blob], name, {type:'application/pdf'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], title:u('wa.quote'), text:`${u('wa.quote')} — ${S.ref}`}); toast(u('t.pdfOk')); return; }
+        catch(e){ if(e&&e.name==='AbortError') return; }
+      }
+      toast(u('t.shareNo'),3500);
+    }
+    await saveBlob(blob, name); toast(u('t.pdfOk'));
+  }catch(e){
+    if(e&&e.code==='declined') return;
+    toast(u('t.pdfFail')+(e&&e.message?': '+e.message:''),4000);
+  }finally{ btns.forEach(b=>b.disabled=false); }
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
+  toast(u('t.copied'));
+}
+
+/* ================= Quote controls ================= */
+let softT; function renderQuoteSoft(){ clearTimeout(softT); softT=setTimeout(renderQuote, 250); }
+function initQuote(){
+  $('presets').innerHTML=[50,100,200,300,500,1000,1500,2000,3000].map(v=>`<button class="chip" data-v="${v}">${v.toLocaleString('en-US')}</button>`).join('');
+  $('presets').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; S.cups=+b.dataset.v; renderQuote(); });
+  $('cups').addEventListener('input',()=>{ S.cups=Math.max(0,+$('cups').value||0); renderQuoteSoft(); });
+  $('cups').addEventListener('change',()=>renderQuote());
+  $('cupsR').addEventListener('input',()=>{ S.cups=+$('cupsR').value; renderQuote(); });
+  $('cMinus').onclick=()=>{ S.cups=Math.max(C.minCups,(+S.cups||0)-50); renderQuote(); };
+  $('cPlus').onclick=()=>{ S.cups=(+S.cups||0)+50; renderQuote(); };
+  $('pkcards').addEventListener('click',e=>{ const b=e.target.closest('.pkc'); if(!b) return; S.pkg=b.dataset.v; renderQuote(); });
+  $('extras').addEventListener('change',e=>{
+    const el=e.target;
+    if(el.dataset.ad){ const id=el.dataset.ad; S.addons[id]=Object.assign(S.addons[id]||{}, {sel:el.checked}); renderQuote(); }
+    if(el.dataset.ratio||el.dataset.qty){ el.blur(); renderQuote(); }
+  });
+  $('extras').addEventListener('input',e=>{
+    const el=e.target;
+    if(el.dataset.ratio){ const id=el.dataset.ratio; S.addons[id]=Object.assign(S.addons[id]||{sel:true}, {ratio:Math.max(0,+el.value||0)}); renderQuoteSoft(); }
+    if(el.dataset.qty){ const id=el.dataset.qty; S.addons[id]=Object.assign(S.addons[id]||{sel:true}, {qty:Math.max(1,+el.value||1)}); renderQuoteSoft(); }
+  });
+  ['event','date','location','client','contactName','contactPhone','contactEmail','fileName'].forEach(k=>$(k).addEventListener('input',()=>{ S[k]=$(k).value; renderQuoteSoft(); }));
+  $('hours').addEventListener('input',()=>{ S.hours=+$('hours').value||0; renderQuoteSoft(); });
+  $('bQuotePdf').onclick=()=>doPdf('quote',false);
+  $('bShare').onclick=()=>doPdf('quote',true);
+  $('bCopy').onclick=()=>copyText(`${u('wa.quote')}\n\n${summaryText()}`);
+  $('bNew').onclick=()=>{ const keep={lang:S.lang, client:S.client, contactName:S.contactName, contactPhone:S.contactPhone, contactEmail:S.contactEmail}; S=Object.assign(clone(DEFAULT_S), keep); newRef(); renderQuote(); toast(u('t.newq')); };
+}
+
+/* confirm handlers (delegated) */
+$('cBody').addEventListener('change',e=>{ if(e.target.id==='agree'){ S.agreed=e.target.checked; renderConfirm(); saveS(); } });
+$('cBody').addEventListener('click',e=>{
+  const cp=e.target.closest('[data-copy]'); if(cp){ copyText(cp.dataset.copy); cp.textContent=u('c.copied'); setTimeout(()=>cp.textContent=u('c.copy'),1500); }
+  if(e.target.id==='bQuotePdf2') doPdf('quote',false);
+});
+$('bPortPdf').onclick=()=>doPdf('portfolio',false);
+$('bLang').onclick=()=>{ S.lang=S.lang==='en'?'ar':'en'; render(); };
+let taps=[]; $('logo').onclick=()=>{ const n=Date.now(); taps=taps.filter(x=>n-x<3000); taps.push(n);
+  if(taps.length>=5){ taps=[]; ADMIN=true; try{ localStorage.setItem(LSF,'1'); }catch(_){} toast('وضع المالك ✓'); location.hash='#portfolio'; render(); setTimeout(()=>{ const a=$('admBox'); if(a) a.scrollIntoView({behavior:'smooth'}); },80); return; }
+  if(location.hash!=='#portfolio') location.hash='#portfolio'; };
+$('bAdmin').onclick=()=>{ location.hash='#portfolio'; setTimeout(()=>{ const a=$('admBox'); if(a) a.scrollIntoView({behavior:'smooth'}); },50); };
+
+/* ================= Admin (owner only: open the page with #admin) ================= */
+let editing=false;
+function applyEdit(){
+  document.body.classList.toggle('edit', editing);
+  document.querySelectorAll('#portPages .ed').forEach(el=>{ if(editing) el.setAttribute('contenteditable','true'); else el.removeAttribute('contenteditable'); });
+}
+$('portPages').addEventListener('focusout', e=>{
+  const el=e.target.closest('.ed'); if(!el||!editing) return;
+  const k=el.dataset.k, v=el.innerText.trim(), orig=pick(DICT[S.lang],k);
+  C.ov[S.lang]=C.ov[S.lang]||{};
+  if(v===orig||v==='') delete C.ov[S.lang][k]; else C.ov[S.lang][k]=v;
+  saveAdmin();
+});
+let upIdx=-1;
+$('portPages').addEventListener('click', e=>{
+  if(!editing) return;
+  const up=e.target.closest('[data-up]'), rm=e.target.closest('[data-rm]');
+  if(up){ upIdx=+up.dataset.up; $('fileIn').value=''; $('fileIn').click(); }
+  if(rm){ C.gallery[+rm.dataset.rm]=null; saveAdmin(); renderPortfolio(); }
+});
+$('fileIn').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f||upIdx<0) return;
+  const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{
+    const s=Math.min(1,1100/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); C.gallery[upIdx]=cv.toDataURL('image/jpeg',0.8); saveAdmin(); renderPortfolio(); };
+    img.src=r.result; }; r.readAsDataURL(f);
+});
+
+function setPath(o,p,v){ const ks=p.split('.'); let x=o; ks.slice(0,-1).forEach(k=>x=x[k]); x[ks.at(-1)]=v; }
+const inp = (p,label,type='text',extra='') => `<div class="f ${extra}"><label>${label}</label><input dir="auto" type="${type}" data-p="${p}" value="${esc(pick(C,p)??'')}" ${type==='number'?'step="any" inputmode="decimal"':''}></div>`;
+const area = (p,label) => `<div class="f full"><label>${label}</label><textarea data-lines="${p}" rows="4" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#FDFBF7;font-size:14px;line-height:1.6">${esc((pick(C,p)||[]).join('\n'))}</textarea></div>`;
+const tog = (p,label) => `<label class="ex full" style="border:0;padding:4px 0"><span class="t"><b>${label}</b></span><span class="sw"><input type="checkbox" data-chk="${p}" ${pick(C,p)?'checked':''}><i></i></span></label>`;
+const UNITS = {piece:'بالقطعة (العميل يحدد كم قطعة لكل كوب)', cup:'لكل كوب (تلقائي حسب عدد الأكواب)', event:'بالوحدة / مقطوع (مثل ركن أو طاولة)'};
+function renderAdmin(){
+  const box=$('admBox'); if(!ADMIN){ box.innerHTML=''; return; }
+  const open=[...box.querySelectorAll('details')].map(d=>d.open);
+  const wa=waDigits();
+  const pk = C.packages.map((p,i)=>`<div class="card" style="margin:0 0 10px;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="color:var(--g)">${esc(p.name.ar||p.name.en||'باقة')}</b>
+        <span style="display:flex;gap:6px;align-items:center"><button class="cp" data-feat="${i}">${C.featured===p.id?'★ الأكثر طلباً':'☆ اجعلها الأكثر طلباً'}</button><button class="cp" data-del="packages.${i}" style="color:#B5523B">حذف</button></span></div>
+      <div class="fgrid" style="padding:0">
+        ${tog(`packages.${i}.on`,'ظاهرة للعملاء')}
+        ${inp(`packages.${i}.name.ar`,'الاسم بالعربي')}${inp(`packages.${i}.name.en`,'الاسم بالإنجليزي')}
+        ${inp(`packages.${i}.price`,'السعر (ر.س لكل كوب)','number','full')}
+        ${inp(`packages.${i}.desc.ar`,'وصف قصير بالعربي')}${inp(`packages.${i}.desc.en`,'وصف قصير بالإنجليزي')}
+        ${area(`packages.${i}.items.ar`,'وش تشمل — بالعربي (كل بند في سطر)')}
+        ${area(`packages.${i}.items.en`,'وش تشمل — بالإنجليزي (كل بند في سطر). إذا عدّلت العربي عدّل الإنجليزي بعد، أو امسحه كله فيظهر العربي في النسختين')}
+      </div></div>`).join('');
+  const ad = C.addons.map((a,i)=>`<div class="card" style="margin:0 0 10px;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:var(--g)">${esc(a.name.ar||a.name.en||'إضافة')}</b><button class="cp" data-del="addons.${i}" style="color:#B5523B">حذف</button></div>
+      <div class="fgrid" style="padding:0">
+        ${tog(`addons.${i}.on`,'متوفرة للعملاء')}
+        ${inp(`addons.${i}.name.ar`,'الاسم بالعربي')}${inp(`addons.${i}.name.en`,'الاسم بالإنجليزي')}
+        <div class="f full"><label>طريقة التسعير</label><select data-p="addons.${i}.unit" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#FDFBF7">${Object.entries(UNITS).map(([k,l])=>`<option value="${k}" ${a.unit===k?'selected':''}>${l}</option>`).join('')}</select></div>
+        ${inp(`addons.${i}.price`,'السعر (ر.س)','number')}
+        ${a.unit==='piece'?inp(`addons.${i}.ratio`,'الافتراضي: قطعة لكل كوب','number'):''}
+      </div></div>`).join('');
+  box.innerHTML = `<div class="adm">
+    <details open><summary>لوحة المالك — ابدأ من هنا</summary><div class="fgrid">
+      <div class="full note"><b>الخطوات:</b> ١) حط رقم الواتساب وجرّبه. ٢) رتّب الباقات والإضافات. ٣) عبّي بيانات البنك والمنشأة. ٤) اضغط "تحميل الصفحة المحدّثة" وارفع الملف على GitHub مكان index.html — بعدها يشوف العملاء كل تعديلاتك.<br>التعديلات تنحفظ في جهازك فقط لين ترفع الملف.</div>
+      <button class="b ${editing?'pri':'sec'}" id="aEdit">${editing?'✓ إنهاء تعديل النصوص والصور':'✎ تعديل نصوص وصور ملف الأعمال'}</button>
+      <button class="b pri" id="aExport">⬇ تحميل الصفحة المحدّثة (index.html)</button>
+      <button class="b sec" id="aCopy">نسخ الإعدادات (نص)</button>
+      <button class="b sec" id="aExit">خروج من وضع المالك</button>
+    </div></details>
+    <details><summary>١. رقم الواتساب (تجيك عليه التأكيدات)</summary><div class="fgrid">
+      ${inp('contact.whatsapp','رقم واتساب الطلبات — مثال 0551234567','tel','full')}
+      <div class="full note">${wa?`الرسائل بتروح إلى: <b style="direction:ltr;unicode-bidi:isolate">+${wa}</b>`:'<span style="color:#B5523B">ما فيه رقم صحيح بعد — أزرار الواتساب معطّلة عند العملاء.</span>'}</div>
+      <a class="b wa full ${wa?'':'dis'}" target="_blank" rel="noopener" href="${wa?waLink('اختبار من صفحة ويكلي كب ✅ — إذا وصلتك هذي الرسالة فالرقم مضبوط.'):'#'}">جرّب الواتساب الآن</a>
+      ${inp('contact.phone','رقم يظهر في الملف (اختياري)')}${inp('contact.ig','انستقرام')}${inp('contact.email','الإيميل','email','full')}
+    </div></details>
+    <details><summary>٢. الباقات (${C.packages.filter(p=>p.on).length} ظاهرة)</summary><div style="padding:0 16px 16px">${pk}<button class="b sec" data-add="packages" style="width:100%">＋ إضافة باقة</button></div></details>
+    <details><summary>٣. الإضافات والحلا (${C.addons.filter(a=>a.on).length} متوفرة)</summary><div style="padding:0 16px 16px">${ad}<button class="b sec" data-add="addons" style="width:100%">＋ إضافة صنف</button></div></details>
+    <details><summary>٤. الطلب والعربون والخصومات</summary><div class="fgrid">
+      ${inp('minCups','الحد الأدنى (كوب)','number')}${inp('depositPct','نسبة العربون %','number')}
+      ${inp('validity','صلاحية العرض (يوم)','number')}${inp('cph','أكواب بالساعة لكل باريستا','number')}
+      <div class="full note">شرائح الخصم (على القهوة فقط): من عدد أكواب ← نسبة %</div>
+      ${C.tiers.map((t,i)=>`<div class="f"><label>من</label><input type="number" data-t="${i}" data-j="0" value="${t[0]}"></div><div class="f"><label>خصم %</label><input type="number" data-t="${i}" data-j="1" value="${t[1]}"></div>`).join('')}
+    </div></details>
+    <details><summary>٥. الدفع وبيانات المنشأة</summary><div class="fgrid">
+      ${inp('bank.bank','اسم البنك')}${inp('bank.holder','اسم صاحب الحساب')}${inp('bank.iban','الآيبان','text','full')}
+      ${inp('payLink','رابط دفع أونلاين (اختياري)','url','full')}
+      ${inp('business.name','اسم المنشأة في عرض السعر','text','full')}${inp('business.cr','السجل التجاري (اختياري)')}${inp('business.vat','الرقم الضريبي (اختياري)')}
+    </div></details>
+    <details><summary>٦. الخدمات المعروضة في ملف الأعمال</summary><div class="fgrid"><div class="full chips">${DICT.ar.svc.map((s,i)=>`<button class="chip ${(C.svcOff||[]).includes(i)?'':'on'}" data-svc="${i}">${s.t}</button>`).join('')}</div><div class="full note">اضغط على الخدمة لإخفائها أو إظهارها. لتعديل نصها استخدم "تعديل نصوص وصور ملف الأعمال".</div></div></details>
+    <details><summary>إرجاع</summary><div class="fgrid"><div class="full note">يمسح تعديلاتك المحلية ويرجع لإعدادات الصفحة المنشورة.</div><button class="b sec" id="aReset">مسح التعديلات المحلية</button></div></details>
+  </div>`;
+  box.querySelectorAll('details').forEach((d,i)=>{ if(open[i]!==undefined) d.open=open[i]; });
+}
+function adminChanged(){ saveAdmin(); curPkg(); renderPortfolio(); }
+$('admBox').addEventListener('change', e=>{
+  const el=e.target;
+  if(el.dataset.p){ setPath(C, el.dataset.p, el.type==='number'?(+el.value||0):el.value.trim()); adminChanged(); }
+  else if(el.dataset.lines){ setPath(C, el.dataset.lines, el.value.split('\n').map(s=>s.trim()).filter(Boolean)); adminChanged(); }
+  else if(el.dataset.chk){ setPath(C, el.dataset.chk, el.checked); adminChanged(); }
+  else if(el.dataset.t){ C.tiers[+el.dataset.t][+el.dataset.j]=+el.value||0; adminChanged(); }
+});
+$('admBox').addEventListener('click', async e=>{
+  const t=e.target, id=t.id;
+  if(id==='aEdit'){ editing=!editing; renderPortfolio(); toast(editing?'اضغط على أي نص لتعديله، وعلى "إضافة صورة" لرفع صور أعمالكم':'تم الحفظ'); }
+  if(id==='aExport') exportPage();
+  if(id==='aCopy') copyText(JSON.stringify(C));
+  if(id==='aExit'){ try{ localStorage.removeItem(LSF); }catch(_){} ADMIN=false; editing=false; location.hash='#portfolio'; render(); }
+  if(id==='aReset'){ if(t.dataset.c!=='1'){ t.dataset.c='1'; t.textContent='اضغط مرة ثانية للتأكيد'; return; } try{ localStorage.removeItem(LSA); }catch(_){} location.reload(); }
+  if(t.dataset.feat!=null){ C.featured=C.packages[+t.dataset.feat].id; adminChanged(); }
+  if(t.dataset.del){ const [arr,i]=t.dataset.del.split('.'); if(t.dataset.c!=='1'){ t.dataset.c='1'; t.textContent='متأكد؟'; return; } C[arr].splice(+i,1); adminChanged(); }
+  if(t.dataset.add==='packages'){ C.packages.push({id:'p'+Date.now().toString(36), on:true, price:0, name:{ar:'باقة جديدة',en:'New package'}, desc:{ar:'',en:''}, items:{ar:[],en:[]}}); adminChanged(); }
+  if(t.dataset.add==='addons'){ C.addons.push({id:'a'+Date.now().toString(36), on:true, unit:'piece', price:0, ratio:1, name:{ar:'صنف جديد',en:'New item'}}); adminChanged(); }
+  if(t.dataset.svc!=null){ const i=+t.dataset.svc; C.svcOff=C.svcOff||[]; C.svcOff=C.svcOff.includes(i)?C.svcOff.filter(x=>x!==i):[...C.svcOff,i]; adminChanged(); }
+});
+async function exportPage(){
+  const json = JSON.stringify(C).replace(/</g,'\\u003c');
+  const html = PRISTINE.replace(/(<script id="cfg" type="application\/json">)[\s\S]*?(<\/script>)/, (_,a,b)=>a+json+b);
+  try{ await saveBlob(new Blob([html],{type:'text/html'}), 'index.html'); toast('تم تحميل index.html — ارفعه مكان القديم في GitHub',4000); }
+  catch(e){ if(!(e&&e.code==='declined')) toast('تعذّر التحميل'); }
+}
+
+/* ================= Start ================= */
+initQuote();
+if(location.hash==='#admin') history.replaceState(null,'','#portfolio');
+route();
+</script>
+</body>
+</html>
