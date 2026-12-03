@@ -614,7 +614,8 @@ const L = o => (o && (o[S.lang] || o.en || o.ar)) || '';
 const n0 = v => Math.round(v).toLocaleString('en-US');
 const n2 = v => (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
 const SAR = () => get('sar');
-const moneyT = v => `${n0(v)} ${SAR()}`;
+const r2 = v => Math.round((+v||0)*100)/100;
+const moneyT = v => `${n2(v)} ${SAR()}`;
 function addDays(iso, d){ const x=new Date(iso+'T00:00'); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); }
 function fmtDate(d){ if(!d) return get('tbd'); try{ return new Date(d+'T00:00').toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return d; } }
 function waDigits(){ let d=String(C.contact.whatsapp||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); if(d.startsWith('05')) d='966'+d.slice(1); else if(d.startsWith('5')&&d.length===9) d='966'+d; return d.length>=11?d:''; }
@@ -637,9 +638,9 @@ function calc(){
     return {a, qty, unit:+a.price||0, amount:qty*(+a.price||0)};
   });
   const exTotal=ex.reduce((s,x)=>s+x.amount,0);
-  const sub=base-disc+exTotal, vat=sub*0.15, total=sub+vat, dep=total*(+C.depositPct||0)/100;
+  const sub=r2(base-disc+exTotal), vat=r2(sub*0.15), total=r2(sub+vat), dep=r2(total*(+C.depositPct||0)/100);
   const hours=Math.max(0.5,+S.hours||1), baristas=Math.max(1,Math.ceil(cups/(hours*(+C.cph||60)))), stations=Math.max(1,Math.ceil(baristas/2));
-  return {asked,cups,minApplied:cups>asked,pk,price,base,discPct,disc,ex,exTotal,sub,vat,total,perCup:total/cups,dep,bal:total-dep,baristas,stations,hours};
+  return {asked,cups,minApplied:cups>asked,pk,price,base,discPct,disc,ex,exTotal,sub,vat,total,perCup:total/cups,dep,bal:r2(total-dep),baristas,stations,hours};
 }
 
 /* ================= Icons ================= */
@@ -810,10 +811,10 @@ function renderQuote(){
   Ls.push(`<div class="ln"><span>${esc(get('q.vat'))}</span><span>${moneyT(c.vat)}</span></div>`);
   $('sumCard').innerHTML = `<div class="ref"><span>${esc(u('q.yourQuote'))}</span><span>${esc(u('q.ref'))} ${esc(S.ref)}</span></div>
     <div class="lines">${Ls.join('')}</div>
-    <div class="tot"><div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small></div><b>${n0(c.total)} <small>${SAR()}</small></b></div>
+    <div class="tot"><div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small></div><b>${n2(c.total)} <small>${SAR()}</small></b></div>
     <div style="text-align:end;font-size:12px;color:rgba(255,255,255,.65);margin-top:4px">${n2(c.perCup)} ${SAR()} ${esc(u('q.percup'))} · ${c.baristas} ${esc(get('q.team'))}</div>
     <div class="dep"><span>${esc(u('q.deposit'))} (${C.depositPct}%)</span><b>${moneyT(c.dep)}</b></div>`;
-  $('mbar').innerHTML = `<div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small><b>${n0(c.total)} ${SAR()}</b></div><a class="b pri" href="#confirm">${esc(u('q.next'))}</a>`;
+  $('mbar').innerHTML = `<div><small>${esc(u('q.total'))} · ${esc(u('q.incl'))}</small><b>${n2(c.total)} ${SAR()}</b></div><a class="b pri" href="#confirm">${esc(u('q.next'))}</a>`;
   $('qPreview').innerHTML = quotationHTML(); zoomFit($('qPreview'));
   saveS();
 }
@@ -843,7 +844,7 @@ function renderConfirm(){
     <div class="card cstep"><div class="num">2</div><div>
       <h4>${esc(u('c.s2'))}</h4><p>${esc(u('c.s2b'))}</p>
       <div class="bank">
-        <div class="r"><div><small>${esc(u('c.amount'))}</small><b>${n2(Math.round(c.dep*100)/100)} ${SAR()}</b></div><button class="cp" data-copy="${(Math.round(c.dep*100)/100).toFixed(2)}">${esc(u('c.copy'))}</button></div>
+        <div class="r"><div><small>${esc(u('c.amount'))}</small><b>${n2(c.dep)} ${SAR()}</b></div><button class="cp" data-copy="${c.dep.toFixed(2)}">${esc(u('c.copy'))}</button></div>
         <div class="r"><div><small>${esc(u('c.ref'))}</small><b>${esc(S.ref)}</b></div><button class="cp" data-copy="${esc(S.ref)}">${esc(u('c.copy'))}</button></div>
         ${hasBank?`
         <div class="r"><div><small>${esc(get('qd.bank'))}</small><b>${esc(C.bank.bank)}</b></div></div>
@@ -890,7 +891,7 @@ function summaryText(){
   ].join('\n');
 }
 function waMsg(kind){
-  if(kind==='receipt') return `${u('wa.hi')}\n${u('wa.receipt',{a:n2(Math.round(calc().dep*100)/100), r:S.ref})}`;
+  if(kind==='receipt') return `${u('wa.hi')}\n${u('wa.receipt',{a:n2(calc().dep), r:S.ref})}`;
   return `${u('wa.hi')}\n${u('wa.confirm')}\n\n${summaryText()}`;
 }
 
